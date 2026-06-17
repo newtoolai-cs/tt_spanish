@@ -1,0 +1,848 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>TikTok Creator Inicio</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  :root {
+    --bg: #0a0a0f;
+    --bg-secondary: #13131a;
+    --text-primary: #ffffff;
+    --text-secondary: #a0a0b8;
+    --text-muted: #606080;
+    --accent: #fe2c55;
+    --border: rgba(255,255,255,0.08);
+    --teal: #25f4ee;
+    --card-bg: rgba(255,255,255,0.04);
+    --glass: rgba(255,255,255,0.06);
+  }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    background: var(--bg);
+    color: var(--text-primary);
+    max-width: 430px;
+    margin: 0 auto;
+    min-height: 100vh;
+    overflow-x: hidden;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  /* ===== RAINBOW ANIMATED BACKGROUND ===== */
+  body::before {
+    content: '';
+    position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+    background: 
+      radial-gradient(ellipse at 20% 20%, rgba(254,44,85,0.18) 0%, transparent 50%),
+      radial-gradient(ellipse at 80% 10%, rgba(37,244,238,0.15) 0%, transparent 50%),
+      radial-gradient(ellipse at 50% 80%, rgba(138,43,226,0.12) 0%, transparent 50%),
+      radial-gradient(ellipse at 10% 70%, rgba(255,165,0,0.08) 0%, transparent 50%),
+      radial-gradient(ellipse at 90% 60%, rgba(0,200,150,0.08) 0%, transparent 50%);
+    animation: bgShift 8s ease-in-out infinite alternate;
+    pointer-events: none;
+    z-index: 0;
+  }
+  @keyframes bgShift {
+    0%   { opacity: 1; filter: hue-rotate(0deg); }
+    33%  { opacity: 0.8; filter: hue-rotate(60deg); }
+    66%  { opacity: 1; filter: hue-rotate(120deg); }
+    100% { opacity: 0.9; filter: hue-rotate(200deg); }
+  }
+  .screen, .bottom-nav, .header { position: relative; z-index: 1; }
+
+  .screen { display: none; min-height: 100vh; animation: fadeIn 0.25s ease; }
+  .screen.active { display: block; }
+  @keyframes fadeIn { from { opacity:0; transform:translateX(20px); } to { opacity:1; transform:translateX(0); } }
+  @keyframes fadeInLeft { from { opacity:0; transform:translateX(-20px); } to { opacity:1; transform:translateX(0); } }
+
+  /* ===== FLYING TT COIN ===== */
+  .coin-burst-container {
+    position: fixed; pointer-events: none; z-index: 9999; top: 0; left: 0; width: 100%; height: 100%;
+  }
+  .flying-coin {
+    position: absolute; pointer-events: none; width: 28px; height: 28px;
+    animation: coinFly var(--dur, 1.2s) ease-out forwards;
+    transform-origin: center;
+  }
+  @keyframes coinFly {
+    0%   { transform: translate(0,0) scale(1) rotate(0deg); opacity: 1; }
+    60%  { opacity: 1; }
+    100% { transform: translate(var(--tx), var(--ty)) scale(0.3) rotate(var(--rot)); opacity: 0; }
+  }
+  @keyframes coinBounce {
+    0%,100% { transform: translateY(0) scale(1); }
+    40%     { transform: translateY(-6px) scale(1.12); }
+    70%     { transform: translateY(-2px) scale(1.04); }
+  }
+
+  /* TikTok gold coin SVG inline */
+  .coin-icon {
+    display: inline-flex; align-items: center; justify-content: center;
+    width: 1em; height: 1em; vertical-align: middle; margin-right: 3px;
+    animation: coinBounce 2s ease-in-out infinite;
+    cursor: pointer; flex-shrink: 0;
+  }
+  .coin-icon svg { width: 100%; height: 100%; }
+  .earnings-amount .coin-icon { width: 0.75em; height: 0.75em; animation-duration: 1.8s; }
+  .detail-total-amount .coin-icon { width: 0.72em; height: 0.72em; animation-duration: 2.1s; }
+
+  /* ===== HEADER ===== */
+  .header {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 16px 16px 12px; position: sticky; top: 0;
+    background: rgba(10,10,15,0.85); backdrop-filter: blur(20px);
+    z-index: 100; border-bottom: 1px solid var(--border);
+  }
+  .header-back {
+    width: 36px; height: 36px; display: flex; align-items: center; justify-content: center;
+    cursor: pointer; border: none; background: var(--glass); font-size: 22px;
+    color: var(--text-primary); border-radius: 50%; transition: background 0.2s;
+  }
+  .header-back:hover { background: rgba(255,255,255,0.12); }
+  .header-title { font-size: 17px; font-weight: 700; flex: 1; text-align: center; }
+  .header-more {
+    width: 36px; height: 36px; display: flex; align-items: center; justify-content: center;
+    cursor: pointer; border: none; background: var(--glass); font-size: 18px;
+    color: var(--text-primary); border-radius: 50%; letter-spacing: 2px; transition: background 0.2s;
+  }
+  .header-more:hover { background: rgba(255,255,255,0.12); }
+
+  .update-label { text-align: center; color: var(--text-muted); font-size: 13px; padding: 8px 0 16px; }
+
+  /* ===== TIME TABS ===== */
+  .time-tabs { display: flex; gap: 0; padding: 0 16px; margin-bottom: 24px; }
+  .time-tab {
+    flex: 1; padding: 10px 0; text-align: center; font-size: 14px; font-weight: 500;
+    color: var(--text-secondary); cursor: pointer; border: 1.5px solid var(--border);
+    background: var(--glass); transition: all 0.2s;
+  }
+  .time-tab:first-child { border-radius: 20px 0 0 20px; }
+  .time-tab:last-child { border-radius: 0 20px 20px 0; }
+  .time-tab:not(:first-child) { border-left: none; }
+  .time-tab.active {
+    background: linear-gradient(135deg, #fe2c55, #25f4ee);
+    color: #fff; border-color: transparent;
+    box-shadow: 0 0 16px rgba(254,44,85,0.4);
+  }
+
+  /* ===== EARNINGS SECTION ===== */
+  .earnings-section {
+    text-align: center; padding: 0 16px 24px; position: relative;
+  }
+  .earnings-card {
+    background: var(--card-bg);
+    border: 1px solid var(--border);
+    border-radius: 20px;
+    padding: 24px 20px 20px;
+    backdrop-filter: blur(10px);
+    position: relative;
+    overflow: hidden;
+  }
+  .earnings-card::before {
+    content: '';
+    position: absolute; top: 0; left: 0; right: 0; height: 2px;
+    background: linear-gradient(90deg, #fe2c55, #ff9500, #ffcc00, #25f4ee, #8a2be2, #fe2c55);
+    background-size: 200% 100%;
+    animation: rainbowLine 3s linear infinite;
+  }
+  @keyframes rainbowLine {
+    0% { background-position: 0% 0%; }
+    100% { background-position: 200% 0%; }
+  }
+  .earnings-amount {
+    font-size: 42px; font-weight: 800; letter-spacing: -1px; margin-bottom: 4px;
+    cursor: pointer; display: inline-flex; align-items: center; transition: transform 0.15s;
+    background: linear-gradient(135deg, #fff 30%, #ffcc00 70%, #fe2c55 100%);
+    -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text;
+  }
+  .earnings-amount:active { transform: scale(0.95); }
+  .earnings-label {
+    font-size: 14px; color: var(--text-secondary); display: flex; align-items: center;
+    justify-content: center; gap: 4px; margin-bottom: 4px;
+  }
+  .earnings-label .info-icon {
+    width: 16px; height: 16px; border-radius: 50%; border: 1.5px solid var(--text-muted);
+    display: inline-flex; align-items: center; justify-content: center;
+    font-size: 10px; color: var(--text-muted); cursor: pointer;
+  }
+  .earnings-yesterday { font-size: 14px; color: var(--text-muted); margin-bottom: 20px; }
+
+  /* ===== RAINBOW BUTTON ===== */
+  .balance-btn {
+    display: inline-block; padding: 13px 48px;
+    background: linear-gradient(135deg, #fe2c55 0%, #ff6b35 25%, #ffcc00 50%, #25f4ee 75%, #8a2be2 100%);
+    background-size: 200% 200%;
+    color: #fff; border: none; border-radius: 30px; font-size: 16px; font-weight: 700;
+    cursor: pointer; transition: transform 0.15s, box-shadow 0.3s;
+    animation: rainbowBtn 4s ease infinite;
+    box-shadow: 0 4px 20px rgba(254,44,85,0.4);
+    text-shadow: 0 1px 2px rgba(0,0,0,0.3);
+    letter-spacing: 0.3px;
+  }
+  @keyframes rainbowBtn {
+    0%   { background-position: 0% 50%; box-shadow: 0 4px 20px rgba(254,44,85,0.5); }
+    25%  { background-position: 50% 0%; box-shadow: 0 4px 20px rgba(255,204,0,0.5); }
+    50%  { background-position: 100% 50%; box-shadow: 0 4px 20px rgba(37,244,238,0.5); }
+    75%  { background-position: 50% 100%; box-shadow: 0 4px 20px rgba(138,43,226,0.5); }
+    100% { background-position: 0% 50%; box-shadow: 0 4px 20px rgba(254,44,85,0.5); }
+  }
+  .balance-btn:hover { transform: scale(1.05); }
+  .balance-btn:active { transform: scale(0.96); }
+
+  /* ===== CHART ===== */
+  .chart-container { padding: 16px; position: relative; height: 260px; margin-bottom: 8px; }
+  .chart-canvas { width: 100%; height: 100%; cursor: crosshair; }
+  .chart-tooltip {
+    display: none; position: absolute;
+    background: rgba(20,20,30,0.9); border: 1px solid var(--border);
+    border-radius: 10px; padding: 8px 12px; font-size: 13px;
+    box-shadow: 0 4px 20px rgba(0,0,0,0.5); pointer-events: none; z-index: 10;
+    backdrop-filter: blur(10px);
+  }
+  .chart-tooltip .tooltip-date { color: var(--text-secondary); font-size: 12px; }
+  .chart-tooltip .tooltip-value { font-weight: 700; font-size: 15px; color: #fff; }
+
+  /* ===== DIVIDER & SECTIONS ===== */
+  .section-divider { height: 8px; background: rgba(255,255,255,0.03); }
+  .performance-header {
+    padding: 20px 16px 12px; font-size: 15px; font-weight: 600;
+    color: var(--text-secondary); display: flex; align-items: center; gap: 4px;
+  }
+  .performance-header .info-icon {
+    width: 16px; height: 16px; border-radius: 50%; border: 1.5px solid var(--text-muted);
+    display: inline-flex; align-items: center; justify-content: center;
+    font-size: 10px; color: var(--text-muted);
+  }
+  .performance-grid { display: grid; grid-template-columns: 1fr 1fr 1fr; padding: 0 16px 20px; gap: 8px; }
+  .perf-item {
+    text-align: center;
+    background: var(--card-bg); border: 1px solid var(--border);
+    border-radius: 14px; padding: 12px 6px;
+    backdrop-filter: blur(6px);
+  }
+  .perf-label { font-size: 11px; color: var(--text-muted); margin-bottom: 6px; line-height: 1.3; }
+  .perf-value { font-size: 17px; font-weight: 700; color: #fff; display: flex; align-items: center; justify-content: center; gap: 2px; }
+
+  /* ===== VIDEOS ===== */
+  .videos-header {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 16px; border-bottom: 1px solid var(--border);
+  }
+  .videos-header h3 { font-size: 16px; font-weight: 600; }
+  .videos-toggle {
+    width: 44px; height: 24px; border-radius: 12px; background: var(--teal);
+    position: relative; cursor: pointer; border: none; transition: background 0.3s;
+  }
+  .videos-toggle::after {
+    content: ''; position: absolute; top: 2px; right: 2px; width: 20px; height: 20px;
+    border-radius: 50%; background: #fff; transition: transform 0.3s;
+    box-shadow: 0 1px 3px rgba(0,0,0,0.3);
+  }
+  .videos-toggle.off { background: var(--border); }
+  .videos-toggle.off::after { transform: translateX(-20px); }
+  .customize-list {
+    padding: 12px 16px; font-size: 14px; font-weight: 600; color: var(--text-primary);
+    display: flex; align-items: center; gap: 6px; cursor: pointer;
+  }
+  .customize-list svg { width: 16px; height: 16px; }
+  .videos-description { padding: 0 16px 12px; font-size: 13px; color: var(--text-muted); line-height: 1.4; }
+  .video-item {
+    display: flex; align-items: center; padding: 12px 16px; gap: 12px;
+    cursor: pointer; transition: background 0.15s; border-bottom: 1px solid var(--border);
+  }
+  .video-item:hover { background: var(--glass); }
+  .video-thumb {
+    width: 56px; height: 56px; border-radius: 8px; background: #1a1a2e; flex-shrink: 0;
+    overflow: hidden; display: flex; align-items: center; justify-content: center;
+  }
+  .video-thumb-placeholder { color: #fff; font-size: 20px; }
+  .video-info { flex: 1; min-width: 0; }
+  .video-title {
+    font-size: 14px; font-weight: 500; white-space: nowrap;
+    overflow: hidden; text-overflow: ellipsis; margin-bottom: 3px;
+  }
+  .video-date { font-size: 12px; color: var(--text-muted); margin-bottom: 3px; }
+  .video-earnings { font-size: 15px; font-weight: 700; color: #ffcc00; display: flex; align-items: center; }
+  .video-arrow { color: var(--text-muted); font-size: 18px; flex-shrink: 0; }
+
+  /* ===== DETAIL SCREEN ===== */
+  .detail-video-info { display: flex; gap: 12px; padding: 20px 16px; align-items: flex-start; }
+  .detail-thumb {
+    width: 64px; height: 64px; border-radius: 8px; background: #1a1a2e; flex-shrink: 0;
+    display: flex; align-items: center; justify-content: center;
+  }
+  .detail-thumb-icon { color: #fff; font-size: 24px; }
+  .detail-video-text { flex: 1; }
+  .detail-video-title { font-size: 14px; line-height: 1.4; margin-bottom: 4px; }
+  .detail-video-date { font-size: 13px; color: var(--text-muted); }
+  .detail-total {
+    text-align: center; padding: 24px 16px;
+    border-top: 1px solid var(--border); border-bottom: 1px solid var(--border);
+    background: var(--card-bg);
+  }
+  .detail-total-label { font-size: 14px; font-weight: 600; margin-bottom: 8px; color: var(--text-secondary); }
+  .detail-total-amount {
+    font-size: 38px; font-weight: 800; letter-spacing: -1px; cursor: pointer;
+    display: inline-flex; align-items: center;
+    background: linear-gradient(135deg, #fff 20%, #ffcc00 60%, #fe2c55 100%);
+    -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text;
+  }
+  .trend-section { padding: 20px 16px; }
+  .trend-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 16px; }
+  .trend-title { font-size: 15px; font-weight: 600; }
+  .trend-period {
+    display: flex; align-items: center; gap: 4px; font-size: 14px; color: var(--text-secondary);
+    cursor: pointer; padding: 6px 12px; border: 1px solid var(--border);
+    border-radius: 16px; background: var(--glass);
+  }
+  .trend-chart-container { height: 180px; position: relative; }
+
+  /* ===== ACTIVITY ===== */
+  .activity-tabs {
+    display: flex; gap: 8px; padding: 12px 16px;
+    overflow-x: auto; -webkit-overflow-scrolling: touch;
+  }
+  .activity-tabs::-webkit-scrollbar { display: none; }
+  .activity-tab {
+    padding: 8px 16px; border-radius: 20px; font-size: 14px; font-weight: 500;
+    white-space: nowrap; cursor: pointer; border: 1.5px solid var(--border);
+    background: var(--glass); color: var(--text-secondary); transition: all 0.2s;
+  }
+  .activity-tab.active {
+    border-color: transparent; color: #fff;
+    background: linear-gradient(135deg, #fe2c55, #25f4ee);
+    box-shadow: 0 0 12px rgba(37,244,238,0.3);
+  }
+  .activity-loader { display: flex; justify-content: center; padding: 20px; gap: 6px; }
+  .loader-dot { width: 8px; height: 8px; border-radius: 50%; animation: loaderPulse 1.4s infinite ease-in-out; }
+  .loader-dot:nth-child(1) { background: var(--teal); animation-delay: 0s; }
+  .loader-dot:nth-child(2) { background: var(--accent); animation-delay: 0.2s; }
+  .loader-dot:nth-child(3) { background: var(--teal); animation-delay: 0.4s; }
+  @keyframes loaderPulse {
+    0%,80%,100% { transform: scale(0.6); opacity: 0.4; }
+    40% { transform: scale(1); opacity: 1; }
+  }
+  .sort-label {
+    padding: 8px 16px 12px; font-size: 14px; font-weight: 600;
+    display: flex; align-items: center; gap: 4px; cursor: pointer; color: var(--text-secondary);
+  }
+  .sort-label svg { width: 12px; height: 12px; }
+  .activity-item {
+    display: flex; padding: 12px 16px; gap: 10px;
+    align-items: flex-start; transition: background 0.15s; cursor: pointer;
+  }
+  .activity-item:hover { background: var(--glass); }
+  .activity-avatar {
+    width: 44px; height: 44px; border-radius: 50%;
+    flex-shrink: 0; position: relative; overflow: visible;
+  }
+
+  /* ===== GREEN SCREEN AVATAR ===== */
+  .avatar-greenscreen {
+    width: 44px; height: 44px; border-radius: 50%;
+    background: #00FF00;
+    display: flex; align-items: center; justify-content: center;
+    border: 2px dashed rgba(0,0,0,0.25);
+    position: relative; overflow: hidden; flex-shrink: 0;
+  }
+  .avatar-greenscreen-icon {
+    font-size: 16px; opacity: 0.45; user-select: none;
+  }
+
+  .avatar-img { width: 100%; height: 100%; border-radius: 50%; object-fit: cover; }
+  .activity-badge {
+    position: absolute; bottom: -2px; right: -2px; width: 18px; height: 18px;
+    border-radius: 50%; border: 2px solid var(--bg);
+    display: flex; align-items: center; justify-content: center; font-size: 9px; color: #fff;
+  }
+  .badge-comment { background: var(--teal); }
+  .badge-like { background: var(--accent); }
+  .badge-repost { background: #ff9500; }
+  .badge-fav { background: #ffcc00; }
+  .activity-content { flex: 1; min-width: 0; }
+  .activity-username { font-size: 14px; font-weight: 600; margin-bottom: 2px; color: #fff; }
+  .activity-text { font-size: 13px; color: var(--text-secondary); line-height: 1.4; margin-bottom: 6px; }
+  .activity-actions { display: flex; gap: 16px; }
+  .activity-action-btn {
+    font-size: 12px; color: var(--text-muted); display: flex; align-items: center; gap: 4px;
+    cursor: pointer; border: none; background: none; padding: 0;
+  }
+  .activity-action-btn:hover { color: var(--text-secondary); }
+  .activity-thumb {
+    width: 48px; height: 48px; border-radius: 8px;
+    background: linear-gradient(135deg, #1a1a2e, #2a0a1e); flex-shrink: 0;
+  }
+
+  /* ===== BOTTOM NAV ===== */
+  .bottom-nav {
+    position: fixed; bottom: 0; left: 50%; transform: translateX(-50%);
+    width: 100%; max-width: 430px; display: flex; justify-content: space-around;
+    padding: 10px 0 24px;
+    background: rgba(10,10,15,0.92); backdrop-filter: blur(20px);
+    border-top: 1px solid var(--border); z-index: 200;
+  }
+  .nav-item {
+    display: flex; flex-direction: column; align-items: center; gap: 3px;
+    cursor: pointer; border: none; background: none; color: var(--text-muted);
+    font-size: 10px; transition: color 0.2s; padding: 0;
+  }
+  .nav-item.active { color: var(--teal); }
+  .nav-item svg { width: 24px; height: 24px; }
+  .nav-item:hover { color: var(--text-primary); }
+
+  ::-webkit-scrollbar { width: 0; }
+  .bottom-spacer { height: 80px; }
+</style>
+</head>
+<body>
+
+<div class="coin-burst-container" id="coinBurst"></div>
+
+<!-- SCREEN 1: MAIN DASHBOARD -->
+<div id="screen-dashboard" class="screen active">
+  <div class="header">
+    <button class="header-back" onclick="navigateTo('screen-activity', true)">&#8592;</button>
+    <div class="header-title">Panel de Programa Creativo</div>
+    <button class="header-more">&#8226;&#8226;&#8226;</button>
+  </div>
+  <div class="update-label">Última actualización: 28-11</div>
+  <div class="time-tabs">
+    <div class="time-tab active" onclick="switchTimeTab(this, '30d')">30 días</div>
+    <div class="time-tab" onclick="switchTimeTab(this, '6m')">6 meses</div>
+    <div class="time-tab" onclick="switchTimeTab(this, 'all')">Todo el tiempo</div>
+  </div>
+  <div class="earnings-section">
+    <div class="earnings-card">
+      <div class="earnings-amount" id="total-earnings" onclick="burstCoins(this)">
+        <span class="coin-icon"><!-- TT coin --><svg viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg"><circle cx="16" cy="16" r="16" fill="url(#cg1)"/><path d="M21.5 8h-3.2v10.8c0 1.5-1.2 2.7-2.7 2.7s-2.7-1.2-2.7-2.7 1.2-2.7 2.7-2.7c.3 0 .6.05.87.13V12.9a6.9 6.9 0 00-.87-.06 6.9 6.9 0 00-6.9 6.9 6.9 6.9 0 006.9 6.9 6.9 6.9 0 006.9-6.9V13.1a9.2 9.2 0 005.4 1.73v-3.17a5.5 5.5 0 01-3.4-1.2 5.5 5.5 0 01-2-3.46z" fill="#fff"/><defs><linearGradient id="cg1" x1="0" y1="0" x2="32" y2="32" gradientUnits="userSpaceOnUse"><stop stop-color="#FFD700"/><stop offset="0.5" stop-color="#FFA500"/><stop offset="1" stop-color="#FF8C00"/></linearGradient></defs></svg></span>5,320.00
+      </div>
+      <div class="earnings-label">Recompensas estimadas <span class="info-icon">i</span></div>
+      <div class="earnings-yesterday" id="yesterday-label">Ayer: <span class="coin-icon"><svg viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg"><circle cx="16" cy="16" r="16" fill="url(#cg2)"/><path d="M21.5 8h-3.2v10.8c0 1.5-1.2 2.7-2.7 2.7s-2.7-1.2-2.7-2.7 1.2-2.7 2.7-2.7c.3 0 .6.05.87.13V12.9a6.9 6.9 0 00-.87-.06 6.9 6.9 0 00-6.9 6.9 6.9 6.9 0 006.9 6.9 6.9 6.9 0 006.9-6.9V13.1a9.2 9.2 0 005.4 1.73v-3.17a5.5 5.5 0 01-3.4-1.2 5.5 5.5 0 01-2-3.46z" fill="#fff"/><defs><linearGradient id="cg2" x1="0" y1="0" x2="32" y2="32" gradientUnits="userSpaceOnUse"><stop stop-color="#FFD700"/><stop offset="0.5" stop-color="#FFA500"/><stop offset="1" stop-color="#FF8C00"/></linearGradient></defs></svg></span>139.02</div>
+      <button class="balance-btn" onclick="burstCoins(this)">Ver saldo</button>
+    </div>
+  </div>
+  <div class="chart-container">
+    <canvas id="earningsChart" class="chart-canvas"></canvas>
+    <div class="chart-tooltip" id="chartTooltip">
+      <div class="tooltip-date"></div>
+      <div class="tooltip-value"></div>
+    </div>
+  </div>
+  <div class="section-divider"></div>
+  <div class="performance-header">Performance in last 30 días <span class="info-icon">i</span></div>
+  <div class="performance-grid">
+    <div class="perf-item">
+      <div class="perf-label">Estimated<br>rewards</div>
+      <div class="perf-value" id="perf-rewards"><span class="coin-icon"><svg viewBox="0 0 32 32" fill="none"><circle cx="16" cy="16" r="16" fill="url(#cg3)"/><path d="M21.5 8h-3.2v10.8c0 1.5-1.2 2.7-2.7 2.7s-2.7-1.2-2.7-2.7 1.2-2.7 2.7-2.7c.3 0 .6.05.87.13V12.9a6.9 6.9 0 00-.87-.06 6.9 6.9 0 00-6.9 6.9 6.9 6.9 0 006.9 6.9 6.9 6.9 0 006.9-6.9V13.1a9.2 9.2 0 005.4 1.73v-3.17a5.5 5.5 0 01-3.4-1.2 5.5 5.5 0 01-2-3.46z" fill="#fff"/><defs><linearGradient id="cg3" x1="0" y1="0" x2="32" y2="32"><stop stop-color="#FFD700"/><stop offset="0.5" stop-color="#FFA500"/><stop offset="1" stop-color="#FF8C00"/></linearGradient></defs></svg></span>5,320.00</div>
+    </div>
+    <div class="perf-item">
+      <div class="perf-label">Vistas<br>calificadas</div>
+      <div class="perf-value">8.4M</div>
+    </div>
+    <div class="perf-item">
+      <div class="perf-label"><br>RPM</div>
+      <div class="perf-value"><span class="coin-icon"><svg viewBox="0 0 32 32" fill="none"><circle cx="16" cy="16" r="16" fill="url(#cg4)"/><path d="M21.5 8h-3.2v10.8c0 1.5-1.2 2.7-2.7 2.7s-2.7-1.2-2.7-2.7 1.2-2.7 2.7-2.7c.3 0 .6.05.87.13V12.9a6.9 6.9 0 00-.87-.06 6.9 6.9 0 00-6.9 6.9 6.9 6.9 0 006.9 6.9 6.9 6.9 0 006.9-6.9V13.1a9.2 9.2 0 005.4 1.73v-3.17a5.5 5.5 0 01-3.4-1.2 5.5 5.5 0 01-2-3.46z" fill="#fff"/><defs><linearGradient id="cg4" x1="0" y1="0" x2="32" y2="32"><stop stop-color="#FFD700"/><stop offset="0.5" stop-color="#FFA500"/><stop offset="1" stop-color="#FF8C00"/></linearGradient></defs></svg></span>0.24</div>
+    </div>
+  </div>
+  <div class="section-divider"></div>
+  <div class="videos-header">
+    <h3>Vídeos</h3>
+    <button class="videos-toggle" id="videosToggle" onclick="toggleVídeos()"></button>
+  </div>
+  <div id="videosSection">
+    <div class="customize-list">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 21v-7m0-4V3m8 18v-9m0-4V3m8 18v-5m0-4V3M1 14h6M9 8h6M17 16h6"/></svg>
+      Personalizar lista
+    </div>
+    <div class="videos-description">Showing qualified videos and their rewards in the last 30 días.</div>
+    <div id="videosList"></div>
+  </div>
+  <div class="bottom-spacer"></div>
+  <nav class="bottom-nav" id="nav-dashboard"></nav>
+</div>
+
+<!-- SCREEN 2: REWARD DETAILS -->
+<div id="screen-detail" class="screen">
+  <div class="header">
+    <button class="header-back" onclick="navigateTo('screen-dashboard', true)">&#8592;</button>
+    <div class="header-title">Detalles de recompensa</div>
+    <button class="header-more">&#8226;&#8226;&#8226;</button>
+  </div>
+  <div class="detail-video-info">
+    <div class="detail-thumb"><span class="detail-thumb-icon">&#9734;</span></div>
+    <div class="detail-video-text">
+      <div class="detail-video-title">astronomy | collision between the biggest stars in the universe #blackholes #neutronstar...</div>
+      <div class="detail-video-date">Publicado: 3-11-2023</div>
+    </div>
+  </div>
+  <div class="detail-total">
+    <div class="detail-total-label">Total de recompensas estimadas hasta la fecha</div>
+    <div class="detail-total-amount" onclick="burstCoins(this)"><span class="coin-icon"><svg viewBox="0 0 32 32" fill="none"><circle cx="16" cy="16" r="16" fill="url(#cg5)"/><path d="M21.5 8h-3.2v10.8c0 1.5-1.2 2.7-2.7 2.7s-2.7-1.2-2.7-2.7 1.2-2.7 2.7-2.7c.3 0 .6.05.87.13V12.9a6.9 6.9 0 00-.87-.06 6.9 6.9 0 00-6.9 6.9 6.9 6.9 0 006.9 6.9 6.9 6.9 0 006.9-6.9V13.1a9.2 9.2 0 005.4 1.73v-3.17a5.5 5.5 0 01-3.4-1.2 5.5 5.5 0 01-2-3.46z" fill="#fff"/><defs><linearGradient id="cg5" x1="0" y1="0" x2="32" y2="32"><stop stop-color="#FFD700"/><stop offset="0.5" stop-color="#FFA500"/><stop offset="1" stop-color="#FF8C00"/></linearGradient></defs></svg></span>907.03</div>
+  </div>
+  <div class="performance-header">Performance in last 30 días <span class="info-icon">i</span></div>
+  <div class="performance-grid">
+    <div class="perf-item">
+      <div class="perf-label">Estimated<br>rewards</div>
+      <div class="perf-value"><span class="coin-icon"><svg viewBox="0 0 32 32" fill="none"><circle cx="16" cy="16" r="16" fill="url(#cg6)"/><path d="M21.5 8h-3.2v10.8c0 1.5-1.2 2.7-2.7 2.7s-2.7-1.2-2.7-2.7 1.2-2.7 2.7-2.7c.3 0 .6.05.87.13V12.9a6.9 6.9 0 00-.87-.06 6.9 6.9 0 00-6.9 6.9 6.9 6.9 0 006.9 6.9 6.9 6.9 0 006.9-6.9V13.1a9.2 9.2 0 005.4 1.73v-3.17a5.5 5.5 0 01-3.4-1.2 5.5 5.5 0 01-2-3.46z" fill="#fff"/><defs><linearGradient id="cg6" x1="0" y1="0" x2="32" y2="32"><stop stop-color="#FFD700"/><stop offset="0.5" stop-color="#FFA500"/><stop offset="1" stop-color="#FF8C00"/></linearGradient></defs></svg></span>907.03</div>
+    </div>
+    <div class="perf-item">
+      <div class="perf-label">Vistas<br>calificadas</div>
+      <div class="perf-value">3.2M</div>
+    </div>
+    <div class="perf-item">
+      <div class="perf-label"><br>RPM</div>
+      <div class="perf-value"><span class="coin-icon"><svg viewBox="0 0 32 32" fill="none"><circle cx="16" cy="16" r="16" fill="url(#cg7)"/><path d="M21.5 8h-3.2v10.8c0 1.5-1.2 2.7-2.7 2.7s-2.7-1.2-2.7-2.7 1.2-2.7 2.7-2.7c.3 0 .6.05.87.13V12.9a6.9 6.9 0 00-.87-.06 6.9 6.9 0 00-6.9 6.9 6.9 6.9 0 006.9 6.9 6.9 6.9 0 006.9-6.9V13.1a9.2 9.2 0 005.4 1.73v-3.17a5.5 5.5 0 01-3.4-1.2 5.5 5.5 0 01-2-3.46z" fill="#fff"/><defs><linearGradient id="cg7" x1="0" y1="0" x2="32" y2="32"><stop stop-color="#FFD700"/><stop offset="0.5" stop-color="#FFA500"/><stop offset="1" stop-color="#FF8C00"/></linearGradient></defs></svg></span>0.29</div>
+    </div>
+  </div>
+  <div class="section-divider"></div>
+  <div class="trend-section">
+    <div class="trend-header">
+      <div class="trend-title">Tendencia de recompensas</div>
+      <div class="trend-period" onclick="toggleTrendPeriod()">
+        <span id="trendPeriodLabel">7 días</span>
+        <svg width="10" height="6" viewBox="0 0 10 6" fill="currentColor"><path d="M1 1l4 4 4-4"/></svg>
+      </div>
+    </div>
+    <div class="trend-chart-container"><canvas id="trendChart" class="chart-canvas"></canvas></div>
+  </div>
+  <div class="bottom-spacer"></div>
+  <nav class="bottom-nav" id="nav-detail"></nav>
+</div>
+
+<!-- SCREEN 3: ACTIVITY -->
+<div id="screen-activity" class="screen">
+  <div class="header">
+    <button class="header-back" onclick="navigateTo('screen-dashboard', true)">&#8592;</button>
+    <div class="header-title">Actividad</div>
+    <button class="header-more">&#8226;&#8226;&#8226;</button>
+  </div>
+  <div class="activity-tabs" id="activityTabs">
+    <div class="activity-tab active" onclick="switchActividadTab(this, 'all')">All</div>
+    <div class="activity-tab" onclick="switchActividadTab(this, 'comments')">Comentarios 407</div>
+    <div class="activity-tab" onclick="switchActividadTab(this, 'mentions')">Menciones 3</div>
+    <div class="activity-tab" onclick="switchActividadTab(this, 'likes')">Me gusta</div>
+  </div>
+  <div class="activity-loader" id="activityLoader">
+    <div class="loader-dot"></div><div class="loader-dot"></div><div class="loader-dot"></div>
+  </div>
+  <div class="sort-label">Más recientes <svg viewBox="0 0 10 6" fill="currentColor"><path d="M1 1l4 4 4-4"/></svg></div>
+  <div id="activityList"></div>
+  <div class="bottom-spacer"></div>
+  <nav class="bottom-nav" id="nav-activity"></nav>
+</div>
+
+<script>
+// TT coin SVG string for JS-created elements
+var TT_COIN_SVG = '<svg viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg"><circle cx="16" cy="16" r="16" fill="url(#cgjs)"/><path d="M21.5 8h-3.2v10.8c0 1.5-1.2 2.7-2.7 2.7s-2.7-1.2-2.7-2.7 1.2-2.7 2.7-2.7c.3 0 .6.05.87.13V12.9a6.9 6.9 0 00-.87-.06 6.9 6.9 0 00-6.9 6.9 6.9 6.9 0 006.9 6.9 6.9 6.9 0 006.9-6.9V13.1a9.2 9.2 0 005.4 1.73v-3.17a5.5 5.5 0 01-3.4-1.2 5.5 5.5 0 01-2-3.46z" fill="#fff"/><defs><linearGradient id="cgjs" x1="0" y1="0" x2="32" y2="32" gradientUnits="userSpaceOnUse"><stop stop-color="#FFD700"/><stop offset="0.5" stop-color="#FFA500"/><stop offset="1" stop-color="#FF8C00"/></linearGradient></defs></svg>';
+
+// ===== DATA =====
+var chartData = {
+  '30d': { labels:['30-10','2-11','5-11','8-11','11-11','14-11','17-11','20-11','23-11','26-11','28-11'], values:[13,30,48,95,77,121,117,91,174,56,346], total:'5,320.00', yesterday:'139.02' },
+  '6m':  { labels:['Jun','Jul','Aug','Sep','Oct','Nov'], values:[355,643,988,1388,1776,2087], total:'31,095.00', yesterday:'139.02' },
+  'all': { labels:['Jan','Mar','May','Jul','Sep','Nov'], values:[140,527,1076,1755,3276,4914], total:'54,255.00', yesterday:'139.02' }
+};
+var videos = [
+  { title:'Is shadow faster than light? #universe...', date:'14-11-2023', earnings:'199.95', color:'#2c2c3a' },
+  { title:'the solar system is bigger than we thought #space...', date:'10-11-2023', earnings:'168.32', color:'#1a1a2e' },
+  { title:'astronomy | collision between the biggest stars...', date:'3-11-2023', earnings:'907.03', color:'#0f0f1a' },
+  { title:'what happens inside a black hole #physics...', date:'28-10-2023', earnings:'155.88', color:'#1e1e30' },
+  { title:'neutron stars explained in 60 seconds...', date:'22-10-2023', earnings:'112.45', color:'#252540' },
+  { title:'the universe is expanding faster than light...', date:'15-10-2023', earnings:'188.38', color:'#12122a' },
+];
+var activities = {
+  all: [
+    { type:'repost', user:'Marcus_Chen',                 comment:'reposteó tu vídeo.', time:'Now' },
+    { type:'like',   user:'Sofia Martinez, Liam & Jake', comment:'le dio me gusta a tu vídeo.', time:'Now' },
+    { type:'like',   user:'EmmaWright',                  comment:'le dio me gusta a tu vídeo.', time:'Now' },
+    { type:'like',   user:'RyanPatel_92',                comment:'le dio me gusta a tu vídeo.', time:'Now' },
+    { type:'like',   user:'OliviaJames',                 comment:'le dio me gusta a tu vídeo.', time:'Now' },
+    { type:'like',   user:'DanielKim07',                 comment:'le dio me gusta a tu vídeo.', time:'Now' },
+    { type:'fav',    user:'NoahBrooks',                  comment:'añadió tu vídeo a Favoritos.', time:'Now' },
+  ],
+  comments: [
+    { type:'comment', user:'JessicaLee_art', comment:'commented: No se sabe porque no existe Agora', time:'1min' },
+    { type:'comment', user:'AlexTurner',     comment:'commented: This is mind-blowing content!', time:'2min' },
+    { type:'comment', user:'MiaSanchez',     comment:'commented: Otro que no existe ningun agujero Phoenix A', time:'3min' },
+    { type:'comment', user:'ChrisWalker',    comment:'commented: la expansion del universo', time:'3min' },
+    { type:'comment', user:'IsabellaRoss',   comment:'commented: increible video!', time:'5min' },
+  ],
+  mentions: [
+    { type:'comment', user:'NathanReeves', comment:'te mencionó: ¡mira esto!', time:'10min' },
+    { type:'comment', user:'AvaThompson',  comment:'te mencionó: tu contenido es increíble', time:'1h' },
+    { type:'comment', user:'EthanMorris',  comment:'te mencionó en un comentario', time:'3h' },
+  ],
+  likes: [
+    { type:'like', user:'Sofia Martinez, Liam & Jake', comment:'le dio me gusta a tu vídeo.', time:'Now' },
+    { type:'like', user:'EmmaWright',    comment:'le dio me gusta a tu vídeo.', time:'Now' },
+    { type:'like', user:'RyanPatel_92',  comment:'le dio me gusta a tu vídeo.', time:'Now' },
+    { type:'like', user:'OliviaJames',   comment:'le dio me gusta a tu vídeo.', time:'Now' },
+    { type:'like', user:'DanielKim07',   comment:'le dio me gusta a tu vídeo.', time:'Now' },
+    { type:'like', user:'ZoeAnderson',   comment:'le dio me gusta a tu vídeo.', time:'1min' },
+    { type:'like', user:'TylerBrown',    comment:'le dio me gusta a tu vídeo.', time:'2min' },
+  ]
+};
+var currentPeriod = '30d';
+var currentActividadTab = 'all';
+
+// ===== COIN BURST =====
+function makeFlyingCoinEl() {
+  var c = document.createElement('div');
+  c.className = 'flying-coin';
+  c.innerHTML = TT_COIN_SVG;
+  return c;
+}
+function burstCoins(triggerEl) {
+  var container = document.getElementById('coinBurst');
+  var rect = triggerEl.getBoundingClientRect();
+  var originX = rect.left + rect.width / 2;
+  var originY = rect.top + rect.height / 2;
+  var count = 14;
+  for (var i = 0; i < count; i++) {
+    (function(idx) {
+      var c = makeFlyingCoinEl();
+      var angle = (360 / count) * idx + (Math.random() * 30 - 15);
+      var rad = angle * Math.PI / 180;
+      var dist = 90 + Math.random() * 120;
+      var tx = Math.cos(rad) * dist;
+      var ty = Math.sin(rad) * dist - 30;
+      var dur = 0.9 + Math.random() * 0.5;
+      var rot = (Math.random() - 0.5) * 720;
+      var sz = 20 + Math.random() * 12;
+      c.style.cssText = 'left:'+originX+'px;top:'+originY+'px;--tx:'+tx+'px;--ty:'+ty+'px;--dur:'+dur+'s;--rot:'+rot+'deg;width:'+sz+'px;height:'+sz+'px;';
+      container.appendChild(c);
+      setTimeout(function() { if (c.parentNode) c.parentNode.removeChild(c); }, dur * 1000 + 100);
+    })(i);
+  }
+}
+function autoBurst() {
+  var e = document.getElementById('total-earnings');
+  if (e) burstCoins(e);
+}
+
+// ===== HELPERS =====
+function coin() {
+  var s = document.createElement('span');
+  s.className = 'coin-icon';
+  s.innerHTML = TT_COIN_SVG;
+  return s;
+}
+function el(tag, attrs, children) {
+  var e = document.createElement(tag);
+  if (attrs) Object.keys(attrs).forEach(function(k) {
+    if (k==='className') e.className=attrs[k];
+    else if (k==='textContent') e.textContent=attrs[k];
+    else if (k==='onclick') e.onclick=attrs[k];
+    else e.setAttribute(k,attrs[k]);
+  });
+  if (children) (Array.isArray(children)?children:[children]).forEach(function(c){
+    if(typeof c==='string') e.appendChild(document.createTextNode(c));
+    else if(c) e.appendChild(c);
+  });
+  return e;
+}
+
+// ===== NAV =====
+function buildNav(containerId, activeIndex) {
+  var nav = document.getElementById(containerId);
+  var items = [{label:'Inicio',screen:'screen-dashboard'},{label:'Actividad',screen:'screen-activity'},{label:'Detalles',screen:'screen-detail'}];
+  items.forEach(function(item, i) {
+    var btn = el('button', {className:'nav-item'+(i===activeIndex?' active':'')});
+    var svg = document.createElementNS('http://www.w3.org/2000/svg','svg');
+    svg.setAttribute('viewBox','0 0 24 24'); svg.setAttribute('width','24'); svg.setAttribute('height','24');
+    var path = document.createElementNS('http://www.w3.org/2000/svg','path');
+    if (i===0) { svg.setAttribute('fill','currentColor'); path.setAttribute('d','M4 11.5V20h5.5v-6h5v6H20v-8.5L12 4z'); }
+    else if (i===1) {
+      svg.setAttribute('fill','none'); svg.setAttribute('stroke','currentColor'); svg.setAttribute('stroke-width','2');
+      path.setAttribute('d','M18 8A6 6 0 006 8c0 7-3 9-3 9h18s-3-2-3-9');
+      var p2=document.createElementNS('http://www.w3.org/2000/svg','path'); p2.setAttribute('d','M13.73 21a2 2 0 01-3.46 0'); svg.appendChild(p2);
+    } else {
+      svg.setAttribute('fill','none'); svg.setAttribute('stroke','currentColor'); svg.setAttribute('stroke-width','2');
+      path.setAttribute('d','M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z');
+    }
+    svg.appendChild(path); btn.appendChild(svg); btn.appendChild(el('span',{textContent:item.label}));
+    var screen=item.screen; btn.addEventListener('click',function(){navigateTo(screen);}); nav.appendChild(btn);
+  });
+}
+
+function navigateTo(screenId, reverse) {
+  document.querySelectorAll('.screen').forEach(function(s){s.classList.remove('active');});
+  var screen=document.getElementById(screenId);
+  screen.style.animation=reverse?'fadeInLeft 0.25s ease':'fadeIn 0.25s ease';
+  screen.classList.add('active'); window.scrollTo(0,0);
+  if (screenId==='screen-detail') drawTrendChart();
+}
+
+function switchTimeTab(elem, period) {
+  document.querySelectorAll('.time-tab').forEach(function(t){t.classList.remove('active');});
+  elem.classList.add('active'); currentPeriod=period;
+  var earningsEl=document.getElementById('total-earnings');
+  earningsEl.onclick=function(){burstCoins(earningsEl);};
+  earningsEl.innerHTML=''; earningsEl.appendChild(coin()); earningsEl.appendChild(document.createTextNode(chartData[period].total));
+  var yEl=document.getElementById('yesterday-label');
+  yEl.innerHTML='Ayer: '; yEl.appendChild(coin()); yEl.appendChild(document.createTextNode(chartData[period].yesterday));
+  drawChart(); burstCoins(earningsEl);
+}
+
+function toggleVídeos() {
+  var toggle=document.getElementById('videosToggle'), section=document.getElementById('videosSection');
+  toggle.classList.toggle('off'); section.style.display=toggle.classList.contains('off')?'none':'block';
+}
+function renderVídeos() {
+  var list=document.getElementById('videosList'); list.textContent='';
+  videos.forEach(function(v){
+    var item=el('div',{className:'video-item'});
+    item.addEventListener('click',function(){navigateTo('screen-detail');});
+    var thumb=el('div',{className:'video-thumb'}); thumb.style.background=v.color;
+    thumb.appendChild(el('span',{className:'video-thumb-placeholder',textContent:'\u2606'}));
+    var info=el('div',{className:'video-info'});
+    info.appendChild(el('div',{className:'video-title',textContent:v.title}));
+    info.appendChild(el('div',{className:'video-date',textContent:'Publicado: '+v.date}));
+    var earn=el('div',{className:'video-earnings'}); earn.appendChild(coin()); earn.appendChild(document.createTextNode(v.earnings));
+    info.appendChild(earn);
+    item.appendChild(thumb); item.appendChild(info); item.appendChild(el('span',{className:'video-arrow',textContent:'\u203A'}));
+    list.appendChild(item);
+  });
+}
+
+function switchActividadTab(elem, tab) {
+  document.querySelectorAll('.activity-tab').forEach(function(t){t.classList.remove('active');});
+  elem.classList.add('active'); currentActividadTab=tab;
+  var loader=document.getElementById('activityLoader'), list=document.getElementById('activityList');
+  loader.style.display='flex'; list.style.opacity='0.3';
+  setTimeout(function(){ loader.style.display='none'; list.style.opacity='1'; renderActividad(); }, 600);
+}
+
+function renderActividad() {
+  var list=document.getElementById('activityList'); list.textContent='';
+  var items=activities[currentActividadTab]||activities.all;
+  items.forEach(function(item){
+    var row=el('div',{className:'activity-item'});
+
+    // GREEN SCREEN AVATAR
+    var avatarWrap=el('div',{className:'activity-avatar'});
+    var gs=el('div',{className:'avatar-greenscreen'});
+    var icon=el('div',{className:'avatar-greenscreen-icon',textContent:'📷'});
+    gs.appendChild(icon);
+    avatarWrap.appendChild(gs);
+
+    var badgeClass=item.type==='comment'?'badge-comment':item.type==='like'?'badge-like':item.type==='repost'?'badge-repost':'badge-fav';
+    var badgeIcon=item.type==='comment'?'\uD83D\uDCAC':item.type==='like'?'\u2764':item.type==='repost'?'\u21BA':'\u2605';
+    avatarWrap.appendChild(el('div',{className:'activity-badge '+badgeClass,textContent:badgeIcon}));
+
+    var content=el('div',{className:'activity-content'});
+    content.appendChild(el('div',{className:'activity-username',textContent:item.user||'Anonymous'}));
+    content.appendChild(el('div',{className:'activity-text',textContent:item.comment+' '+item.time}));
+    if (item.type==='comment'){
+      var actions=el('div',{className:'activity-actions'});
+      actions.appendChild(el('button',{className:'activity-action-btn',textContent:'\uD83D\uDCAC Responder'}));
+      actions.appendChild(el('button',{className:'activity-action-btn',textContent:'\u2661 Like'}));
+      content.appendChild(actions);
+    }
+    var thumb=el('div',{className:'activity-thumb'});
+    row.appendChild(avatarWrap); row.appendChild(content); row.appendChild(thumb); list.appendChild(row);
+  });
+}
+
+// ===== CHARTS =====
+var chartBaseImage=null, chartDims=null;
+function drawChartBase() {
+  var canvas=document.getElementById('earningsChart'), ctx=canvas.getContext('2d');
+  var dpr=window.devicePixelRatio||1, rect=canvas.getBoundingClientRect();
+  canvas.width=rect.width*dpr; canvas.height=rect.height*dpr; ctx.scale(dpr,dpr);
+  var w=rect.width,h=rect.height,data=chartData[currentPeriod];
+  var values=data.values,labels=data.labels,maxVal=Math.max.apply(null,values)*1.15;
+  var padding={top:10,right:50,bottom:30,left:10},chartW=w-padding.left-padding.right,chartH=h-padding.top-padding.bottom;
+  ctx.clearRect(0,0,w,h);
+  ctx.font='11px -apple-system,sans-serif'; ctx.fillStyle='rgba(255,255,255,0.3)'; ctx.textAlign='right';
+  ctx.strokeStyle='rgba(255,255,255,0.06)'; ctx.lineWidth=1;
+  for (var i=0;i<=5;i++){
+    var y=padding.top+(chartH/5)*i,val=Math.round(maxVal-(maxVal/5)*i);
+    ctx.beginPath(); ctx.moveTo(padding.left,y); ctx.lineTo(w-padding.right,y); ctx.stroke(); ctx.fillText(val,w-5,y+4);
+  }
+  ctx.textAlign='center'; ctx.fillStyle='rgba(255,255,255,0.3)';
+  var step=Math.max(1,Math.floor(labels.length/4));
+  for (var i=0;i<labels.length;i+=step) ctx.fillText(labels[i],padding.left+(chartW/(labels.length-1))*i,h-5);
+  // Rainbow gradient area
+  var gradient=ctx.createLinearGradient(0,padding.top,0,h-padding.bottom);
+  gradient.addColorStop(0,'rgba(254,44,85,0.35)');
+  gradient.addColorStop(0.5,'rgba(37,244,238,0.15)');
+  gradient.addColorStop(1,'rgba(138,43,226,0.02)');
+  ctx.beginPath(); ctx.moveTo(padding.left,h-padding.bottom);
+  for (var i=0;i<values.length;i++){
+    var x=padding.left+(chartW/(values.length-1))*i,y=padding.top+chartH-(values[i]/maxVal)*chartH;
+    if(i===0){ctx.lineTo(x,y);}else{var px=padding.left+(chartW/(values.length-1))*(i-1),py=padding.top+chartH-(values[i-1]/maxVal)*chartH;ctx.bezierCurveTo((px+x)/2,py,(px+x)/2,y,x,y);}
+  }
+  ctx.lineTo(padding.left+chartW,h-padding.bottom); ctx.closePath(); ctx.fillStyle=gradient; ctx.fill();
+  // Rainbow line
+  var lineGrad=ctx.createLinearGradient(padding.left,0,padding.left+chartW,0);
+  lineGrad.addColorStop(0,'#fe2c55'); lineGrad.addColorStop(0.33,'#ffcc00'); lineGrad.addColorStop(0.66,'#25f4ee'); lineGrad.addColorStop(1,'#8a2be2');
+  ctx.beginPath();
+  for (var i=0;i<values.length;i++){
+    var x=padding.left+(chartW/(values.length-1))*i,y=padding.top+chartH-(values[i]/maxVal)*chartH;
+    if(i===0){ctx.moveTo(x,y);}else{var px=padding.left+(chartW/(values.length-1))*(i-1),py=padding.top+chartH-(values[i-1]/maxVal)*chartH;ctx.bezierCurveTo((px+x)/2,py,(px+x)/2,y,x,y);}
+  }
+  ctx.strokeStyle=lineGrad; ctx.lineWidth=2.5; ctx.stroke();
+  canvas._points=values.map(function(v,i){return{x:padding.left+(chartW/(values.length-1))*i,y:padding.top+chartH-(v/maxVal)*chartH,value:v,label:labels[i]};});
+  chartBaseImage=ctx.getImageData(0,0,canvas.width,canvas.height); chartDims={w:w,h:h,padding:padding};
+}
+function drawChart() {
+  drawChartBase();
+  var canvas=document.getElementById('earningsChart'),ctx=canvas.getContext('2d');
+  function handleHover(e){
+    e.preventDefault();
+    var clientX=e.touches?e.touches[0].clientX:e.clientX,canvasRect=canvas.getBoundingClientRect();
+    var mx=clientX-canvasRect.left,closest=null,minDist=Infinity;
+    canvas._points.forEach(function(p){var d=Math.abs(p.x-mx);if(d<minDist){minDist=d;closest=p;}});
+    ctx.putImageData(chartBaseImage,0,0);
+    if(closest&&minDist<40){
+      var tooltip=document.getElementById('chartTooltip'); tooltip.style.display='block';
+      tooltip.querySelector('.tooltip-date').textContent=closest.label;
+      var tv=tooltip.querySelector('.tooltip-value'); tv.innerHTML=''; tv.appendChild(coin()); tv.appendChild(document.createTextNode(closest.value.toFixed(2)));
+      var tx=Math.max(10,Math.min(closest.x-40,chartDims.w-100));
+      tooltip.style.left=tx+'px'; tooltip.style.top=(closest.y-50)+'px';
+      ctx.setLineDash([4,4]); ctx.beginPath(); ctx.moveTo(closest.x,closest.y+6); ctx.lineTo(closest.x,chartDims.h-chartDims.padding.bottom); ctx.strokeStyle='rgba(255,255,255,0.2)'; ctx.lineWidth=1; ctx.stroke(); ctx.setLineDash([]);
+      ctx.beginPath(); ctx.arc(closest.x,closest.y,6,0,Math.PI*2); ctx.fillStyle='#fe2c55'; ctx.fill();
+      ctx.beginPath(); ctx.arc(closest.x,closest.y,3,0,Math.PI*2); ctx.fillStyle='#fff'; ctx.fill();
+    } else { document.getElementById('chartTooltip').style.display='none'; }
+  }
+  canvas.onmousemove=handleHover; canvas.ontouchmove=handleHover;
+  canvas.onmouseleave=function(){document.getElementById('chartTooltip').style.display='none';ctx.putImageData(chartBaseImage,0,0);};
+}
+function drawTrendChart() {
+  var canvas=document.getElementById('trendChart'); if(!canvas)return;
+  var ctx=canvas.getContext('2d'),dpr=window.devicePixelRatio||1,rect=canvas.getBoundingClientRect();
+  canvas.width=rect.width*dpr; canvas.height=rect.height*dpr; ctx.scale(dpr,dpr);
+  var w=rect.width,h=rect.height,values=[0.18,0.22,0.28,0.35,0.42,0.31,0.27],labels=['Mon','Tue','Wed','Thu','Fri','Sat','Sun'],maxVal=0.5;
+  var padding={top:10,right:50,bottom:30,left:10},chartW=w-padding.left-padding.right,chartH=h-padding.top-padding.bottom;
+  ctx.clearRect(0,0,w,h);
+  ctx.font='11px -apple-system,sans-serif'; ctx.fillStyle='rgba(255,255,255,0.3)'; ctx.textAlign='right'; ctx.strokeStyle='rgba(255,255,255,0.06)'; ctx.lineWidth=1;
+  [0.21,0.32,0.42].forEach(function(gv){
+    var y=padding.top+chartH-(gv/maxVal)*chartH; ctx.beginPath(); ctx.moveTo(padding.left,y); ctx.lineTo(w-padding.right,y); ctx.stroke(); ctx.fillText(gv.toFixed(2),w-5,y+4);
+  });
+  ctx.textAlign='center'; ctx.fillStyle='rgba(255,255,255,0.3)';
+  labels.forEach(function(l,i){ctx.fillText(l,padding.left+(chartW/(labels.length-1))*i,h-5);});
+  var barWidth=chartW/labels.length*0.6;
+  var barColors=['#fe2c55','#ff6b35','#ffcc00','#25f4ee','#8a2be2','#fe2c55','#ff6b35'];
+  values.forEach(function(v,i){
+    var x=padding.left+(chartW/(labels.length-1))*i-barWidth/2,barH=(v/maxVal)*chartH,y=padding.top+chartH-barH;
+    var grad=ctx.createLinearGradient(x,y,x,padding.top+chartH);
+    grad.addColorStop(0,barColors[i]); grad.addColorStop(1,'rgba(0,0,0,0)');
+    ctx.fillStyle=grad; ctx.beginPath(); var r=4;
+    ctx.moveTo(x+r,y); ctx.lineTo(x+barWidth-r,y); ctx.quadraticCurveTo(x+barWidth,y,x+barWidth,y+r);
+    ctx.lineTo(x+barWidth,padding.top+chartH); ctx.lineTo(x,padding.top+chartH); ctx.lineTo(x,y+r); ctx.quadraticCurveTo(x,y,x+r,y); ctx.fill();
+  });
+}
+var trendPeriodIndex=0,trendPeriods=['7 días','14 días','30 días'];
+function toggleTrendPeriod(){trendPeriodIndex=(trendPeriodIndex+1)%trendPeriods.length;document.getElementById('trendPeriodLabel').textContent=trendPeriods[trendPeriodIndex];drawTrendChart();}
+
+function init() {
+  buildNav('nav-dashboard',0); buildNav('nav-detail',2); buildNav('nav-activity',1);
+  renderVídeos(); renderActividad(); drawChart();
+  window.addEventListener('resize',function(){drawChart();if(document.getElementById('screen-detail').classList.contains('active'))drawTrendChart();});
+  setTimeout(autoBurst, 700);
+}
+init();
+</script>
+</body>
+</html>
